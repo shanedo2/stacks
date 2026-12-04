@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn Structure Card</title>
+<style>
+  @page { size: Letter; margin: 0.6in; }
+  html { background: #fff; }
+  body {
+    margin: 0 auto; max-width: 7.3in; padding: 16px;
+    font-family: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
+    font-size: 9.2pt; line-height: 1.24; color: #111; background: #fff;
+  }
+  h1 { font-size: 17pt; margin: 0; line-height: 1.1; }
+  .sub { margin: 1pt 0 5pt; font-size: 9pt; font-style: italic; color: #444; }
+  .legend { border: 1pt solid #111; padding: 3pt 7pt; margin: 0 0 6pt; font-size: 9.2pt; }
+  .legend b { font-size: 11pt; }
+  table.turn { width: 100%; border-collapse: collapse; }
+  table.turn th, table.turn td { border: 0.75pt solid #555; padding: 2pt 4pt; vertical-align: top; text-align: left; }
+  table.turn thead th { border-bottom: 1.75pt solid #111; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.03em; }
+  table.turn th.phase { width: 0.85in; font-size: 10pt; border-right: 1.5pt solid #111; }
+  table.turn td.step { width: 1.1in; font-weight: bold; }
+  table.turn td.pri { width: 0.42in; text-align: center; font-size: 14pt; line-height: 1; }
+  table.turn td.cr { width: 0.85in; font-size: 8pt; color: #222; }
+  table.turn tr.phasestart > * { border-top: 1.75pt solid #111; }
+  table.turn tr.nopri td { border-style: dashed; }
+  table.turn tr.nopri td.step { font-style: italic; }
+  .tba { font-variant: small-caps; letter-spacing: 0.02em; }
+  .notes { columns: 2; column-gap: 16pt; margin-top: 5pt; font-size: 8.6pt; break-inside: avoid; }
+  .notes h2 { font-size: 10pt; margin: 0 0 2pt; column-span: all; border-bottom: 1.25pt solid #111; }
+  .notes ul { margin: 0; padding-left: 13pt; }
+  .notes li { margin-bottom: 1pt; break-inside: avoid; }
+  table.frame { width: 100%; border-collapse: collapse; }
+  table.frame > tbody > tr > td, table.frame > tfoot > tr > td { padding: 0; border: 0; }
+  .fanfoot { border-top: 0.75pt solid #111; margin-top: 6pt; padding-top: 3pt; font-size: 7pt; line-height: 1.3; color: #222; }
+  @media screen and (max-width: 600px) {
+    body { font-size: 14px; }
+    .notes { columns: 1; }
+    table.turn th.phase, table.turn td.step, table.turn td.cr { width: auto; }
+  }
+  @media print { body { max-width: none; padding: 0; } }
+</style>
+</head>
+<body>
+<table class="frame">
+<tfoot><tr><td><div class="fanfoot">Unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules cited from the Comprehensive Rules effective September 25, 2026.</div></td></tr></tfoot>
+<tbody><tr><td>
+
+<h1>The Turn, Step by Step</h1>
+<p class="sub">Five phases, every turn, in this order — even when nothing happens (CR&nbsp;500.1). Rule numbers refer to the Comprehensive Rules.</p>
+
+<div class="legend">
+  <b>●</b> Players receive priority: the active player first, then each player in turn; spells and abilities can be cast and activated (CR&nbsp;117.3a). &nbsp;
+  <b>○</b> No player receives priority (dashed rows). Only the untap step and, normally, the cleanup step work this way (CR&nbsp;500.3).
+  &nbsp; <span class="tba">Small caps</span> = automatic turn-based actions, done before anyone gets priority; they don't use the stack.
+</div>
+
+<table class="turn">
+<thead><tr><th>Phase</th><th>Step</th><th>What happens, in order</th><th>Pri.</th><th>Rules</th></tr></thead>
+<tbody>
+<tr class="phasestart nopri"><th class="phase" rowspan="3">1. Beginning</th>
+  <td class="step">Untap</td>
+  <td><span class="tba">Active player untaps their permanents</span> (after phasing and day/night checks). Abilities that trigger here wait until upkeep.</td>
+  <td class="pri">○</td><td class="cr">501.1, 502.1–502.4</td></tr>
+<tr><td class="step">Upkeep</td>
+  <td>"At the beginning of your upkeep" triggers go on the stack, then priority.</td>
+  <td class="pri">●</td><td class="cr">503.1, 503.1a</td></tr>
+<tr><td class="step">Draw</td>
+  <td><span class="tba">Active player draws a card</span>, then priority. The player who goes first in a two-player game skips this on turn one (CR&nbsp;103.8a).</td>
+  <td class="pri">●</td><td class="cr">504.1, 504.2</td></tr>
+
+<tr class="phasestart"><th class="phase">2. Precombat main</th>
+  <td class="step">(no steps)</td>
+  <td>Saga lore counters are added, then priority. Active player may play one land and cast sorcery-speed spells (creatures, sorceries, artifacts, enchantments, planeswalkers, battles) when the stack is empty.</td>
+  <td class="pri">●</td><td class="cr">505.1, 505.4, 505.6, 505.6a, 505.6b</td></tr>
+
+<tr class="phasestart"><th class="phase" rowspan="5">3. Combat</th>
+  <td class="step">Beginning of combat</td>
+  <td>(Multiplayer: attacker may have to choose a defending player.) Priority — last chance to act before attacks.</td>
+  <td class="pri">●</td><td class="cr">506.1, 507.1, 507.2</td></tr>
+<tr><td class="step">Declare attackers</td>
+  <td><span class="tba">Active player declares attackers and taps them</span> (untapped creatures, controlled since the turn began or with haste). Triggers, then priority. <em>No attackers → skip to end of combat.</em></td>
+  <td class="pri">●</td><td class="cr">508.1, 508.1a, 508.1f, 508.2, 508.8</td></tr>
+<tr><td class="step">Declare blockers</td>
+  <td><span class="tba">Defending player declares blockers</span> (untapped creatures). Triggers, then priority.</td>
+  <td class="pri">●</td><td class="cr">509.1, 509.1a, 509.2</td></tr>
+<tr><td class="step">Combat damage</td>
+  <td><span class="tba">Damage is assigned, then dealt all at once</span>; then priority. If any attacker or blocker has first strike or double strike, there are <em>two</em> damage steps.</td>
+  <td class="pri">●</td><td class="cr">510.1, 510.2, 510.3, 510.4</td></tr>
+<tr><td class="step">End of combat</td>
+  <td>"At end of combat" triggers, then priority. Afterwards creatures leave combat.</td>
+  <td class="pri">●</td><td class="cr">511.1, 511.2, 511.3</td></tr>
+
+<tr class="phasestart"><th class="phase">4. Postcombat main</th>
+  <td class="step">(no steps)</td>
+  <td>Same as the first main phase. You may still play a land if you haven't this turn.</td>
+  <td class="pri">●</td><td class="cr">505.1, 505.6, 505.6b</td></tr>
+
+<tr class="phasestart"><th class="phase" rowspan="2">5. Ending</th>
+  <td class="step">End step</td>
+  <td>"At the beginning of the end step" triggers, then priority.</td>
+  <td class="pri">●</td><td class="cr">512.1, 513.1</td></tr>
+<tr class="nopri"><td class="step">Cleanup</td>
+  <td><span class="tba">Active player discards down to maximum hand size (normally 7)</span>; then, at the same time, <span class="tba">damage is removed and "until end of turn" effects end</span>. Normally no priority — but if a state-based action happens or something triggers, players get priority, and another cleanup step follows.</td>
+  <td class="pri">○</td><td class="cr">514.1, 514.2, 514.3, 514.3a</td></tr>
+</tbody>
+</table>
+
+<div class="notes">
+  <h2>Remember</h2>
+  <ul>
+    <li><strong>A step ends</strong> only when the stack is empty and all players pass in succession (CR&nbsp;500.2).</li>
+    <li><strong>Unused mana empties</strong> at the end of every step and phase (CR&nbsp;500.5).</li>
+    <li><strong>"At the beginning of" triggers</strong> go on the stack before the active player gets priority (CR&nbsp;500.6, 117.3a).</li>
+    <li><strong>Before each priority</strong>, the game performs state-based actions, then puts waiting triggers on the stack (CR&nbsp;117.5).</li>
+    <li><strong>Top of the stack resolves</strong> when all players pass in succession; then the active player gets priority again (CR&nbsp;117.4, 117.3b).</li>
+    <li><strong>Instants and abilities</strong> may be used whenever you have priority, on either player's turn (CR&nbsp;117.1a, 117.1b).</li>
+    <li><strong>Sorcery speed</strong> means: your main phase, stack empty (CR&nbsp;117.1a).</li>
+    <li><strong>Land plays</strong> are a special action, once per turn, and don't use the stack (CR&nbsp;116.2a, 305.2).</li>
+  </ul>
+</div>
+
+</td></tr></tbody>
+</table>
+</body>
+</html>

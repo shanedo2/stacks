@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Sifter scan-log export",
+  "version": "1.0.1",
+  "description": "Read-only export of Roca Sifter batches (data + scan photos) from the TCGplayer seller portal to a zip per batch. Never reads or stores your login.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://sellerportal.tcgplayer.com/*"
+      ],
+      "js": [
+        "sifter-bundle.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    }
+  ]
+}

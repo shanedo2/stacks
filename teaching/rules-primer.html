@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magic Rules Primer</title>
+<style>
+  @page { size: Letter; margin: 0.6in; }
+  :root { --ink: #111; --rule: #444; --soft: #666; }
+  html { background: #fff; }
+  body {
+    margin: 0 auto; max-width: 7.3in; padding: 16px;
+    font-family: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
+    font-size: 11pt; line-height: 1.42; color: var(--ink); background: #fff;
+  }
+  h1 { font-size: 22pt; margin: 0 0 2pt; line-height: 1.1; }
+  .sub { margin: 0 0 10pt; color: var(--soft); font-style: italic; }
+  h2 {
+    font-size: 14pt; margin: 16pt 0 5pt; padding-bottom: 2pt;
+    border-bottom: 1.5pt solid var(--ink); break-after: avoid; page-break-after: avoid;
+  }
+  h3 { font-size: 11.5pt; margin: 10pt 0 3pt; break-after: avoid; page-break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 20pt; }
+  li { margin-bottom: 2pt; }
+  .cr { white-space: nowrap; font-size: 0.92em; color: #333; }
+  .box {
+    border: 1pt solid var(--ink); padding: 6pt 9pt; margin: 8pt 0;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .box h3 { margin-top: 0; }
+  .box.note { border-style: dashed; }
+  table.grid { border-collapse: collapse; width: 100%; margin: 6pt 0 8pt; font-size: 10pt; }
+  table.grid tr { break-inside: avoid; page-break-inside: avoid; }
+  table.grid th, table.grid td { border: 0.75pt solid var(--rule); padding: 3pt 5pt; vertical-align: top; text-align: left; }
+  table.grid th { font-weight: bold; border-bottom: 1.5pt solid var(--ink); }
+  table.grid td:first-child { font-weight: bold; white-space: nowrap; }
+  .toc { columns: 2; column-gap: 20pt; font-size: 10pt; margin: 4pt 0 8pt; padding-left: 18pt; }
+  /* card anatomy diagram */
+  .anatomy { display: flex; gap: 14pt; align-items: flex-start; break-inside: avoid; page-break-inside: avoid; margin: 6pt 0 8pt; }
+  .card { flex: 0 0 2.1in; height: 2.95in; border: 1.5pt solid var(--ink); border-radius: 8pt;
+    padding: 5pt; box-sizing: border-box; display: flex; flex-direction: column; gap: 3pt; font-size: 8pt; }
+  .card div { border: 0.75pt solid var(--rule); padding: 2pt 4pt; }
+  .card .row { display: flex; justify-content: space-between; }
+  .card .art { flex: 0 0 0.95in; display: flex; align-items: center; justify-content: center; font-style: italic; color: var(--soft); }
+  .card .text { flex: 1; }
+  .card .pt { align-self: flex-end; font-weight: bold; }
+  .anatomy ol { flex: 1; font-size: 10pt; margin: 0; }
+  /* page frame: tfoot repeats on every printed page */
+  table.frame { width: 100%; border-collapse: collapse; }
+  table.frame > tbody > tr > td, table.frame > tfoot > tr > td { padding: 0; }
+  .fanfoot { border-top: 0.75pt solid var(--ink); margin-top: 12pt; padding-top: 3pt;
+    font-family: "Times New Roman", Times, "Liberation Serif", serif; font-size: 7pt; line-height: 1.3; color: #222; }
+  @media screen and (max-width: 600px) {
+    body { font-size: 15px; }
+    .anatomy { flex-direction: column; }
+    .card { flex-basis: auto; width: 2.4in; }
+    .toc { columns: 1; }
+    table.grid { font-size: 13px; }
+    table.grid td:first-child { white-space: normal; }
+  }
+  @media print {
+    body { max-width: none; padding: 0; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<table class="frame">
+<tfoot><tr><td><div class="fanfoot">Unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Rules cited from the Comprehensive Rules effective September 25, 2026.</div></td></tr></tfoot>
+<tbody><tr><td>
+
+<h1>Magic: The Gathering — A Rules Primer</h1>
+<p class="sub">For a new player learning at the table with a friend. Rule numbers in parentheses, like (CR&nbsp;506.1), point to the Comprehensive Rules effective September 25, 2026, if you ever want the exact wording.</p>
+
+<ol class="toc">
+  <li>What Magic is, and how you win</li>
+  <li>Anatomy of a card</li>
+  <li>Card types</li>
+  <li>Zones: where cards live</li>
+  <li>Mana and paying costs</li>
+  <li>The turn, in brief</li>
+  <li>Casting spells, the stack, and priority</li>
+  <li>Combat, step by step</li>
+  <li>State-based actions</li>
+  <li>Tapping and summoning sickness</li>
+  <li>Starting the game and the mulligan</li>
+  <li>Appendix: Commander basics</li>
+</ol>
+
+<h2>1. What Magic is, and how you win</h2>
+<p>Magic is a card game for two or more players. Each player brings their own deck — at least 60 cards in ordinary constructed play, with no more than four copies of any card except basic lands (CR&nbsp;100.2a). You play lands to make mana, spend mana to cast spells, and use creatures and other cards to reduce your opponent's life total while protecting your own.</p>
+<p>Everyone starts at <strong>20 life</strong> (CR&nbsp;103.4). The game ends as soon as someone wins or the game is a draw (CR&nbsp;104.1). You win when all your opponents have left the game (CR&nbsp;104.2a). A player loses when:</p>
+<ul>
+  <li><strong>Their life total is 0 or less</strong> (CR&nbsp;104.3b, CR&nbsp;704.5a). Usually this comes from creatures dealing combat damage, since damage to a player makes them lose that much life (CR&nbsp;120.3a).</li>
+  <li><strong>They have to draw from an empty library.</strong> If you must draw more cards than you have left, you draw what's there and lose the next time the game checks (CR&nbsp;104.3c, CR&nbsp;704.5b). This is called "decking".</li>
+  <li><strong>They have ten or more poison counters</strong> (CR&nbsp;104.3d, CR&nbsp;704.5c). Poison mostly comes from creatures with <em>infect</em>, whose damage to a player gives poison counters instead of life loss (CR&nbsp;120.3b), or <em>toxic</em>, whose combat damage to a player gives poison counters in addition (CR&nbsp;702.164c).</li>
+  <li><strong>They concede.</strong> You may concede at any time (CR&nbsp;104.3a).</li>
+  <li><strong>A card says so.</strong> Some effects simply state that a player wins or loses (CR&nbsp;104.3e).</li>
+</ul>
+<p>If every remaining player loses at the same moment, the game is a draw (CR&nbsp;104.4a). The losing checks above are "state-based actions", which the game performs automatically — see section 9.</p>
+
+<h2>2. Anatomy of a card</h2>
+<div class="anatomy">
+  <div class="card" aria-label="Card layout diagram">
+    <div class="row"><span>① Name</span><span>② Mana cost</span></div>
+    <div class="art">③ Illustration</div>
+    <div class="row"><span>④ Type line</span><span>⑤ Set</span></div>
+    <div class="text">⑥ Text box: rules text (abilities), sometimes reminder text in italics and flavor text</div>
+    <div class="pt">⑦ 2/3</div>
+  </div>
+  <ol>
+    <li><strong>Name</strong>, upper left (CR&nbsp;201.1).</li>
+    <li><strong>Mana cost</strong>, upper right: what you pay to cast it (CR&nbsp;202.1). The total amount of mana in it, ignoring color, is the card's <em>mana value</em> (CR&nbsp;202.3).</li>
+    <li><strong>Illustration</strong>: no effect on play. A creature shown with wings doesn't fly unless its text says so (CR&nbsp;203.1).</li>
+    <li><strong>Type line</strong>: card type, plus any supertype (such as <em>legendary</em> or <em>basic</em>) before it and subtypes (such as <em>Elf Warrior</em>) after a dash (CR&nbsp;205.1, CR&nbsp;205.4a).</li>
+    <li><strong>Expansion symbol</strong>: which set it's from; no effect on play (CR&nbsp;206.1).</li>
+    <li><strong>Text box</strong>: the card's abilities (CR&nbsp;207.1).</li>
+    <li><strong>Power/toughness</strong> on creatures: 2/3 means it deals 2 damage in combat and is destroyed by 3 damage (CR&nbsp;208.1). Planeswalkers show <em>loyalty</em> here (CR&nbsp;209.1), battles show <em>defense</em> (CR&nbsp;210.1).</li>
+  </ol>
+</div>
+<p>Abilities come in a few kinds (CR&nbsp;113.3). <strong>Activated</strong> abilities are written "Cost: Effect" and you choose when to use them (CR&nbsp;113.3b). <strong>Triggered</strong> abilities start with "when", "whenever" or "at" and happen on their own when the event occurs (CR&nbsp;113.3c). <strong>Static</strong> abilities are simply true while the card is in play, like "Creatures you control get +1/+1" (CR&nbsp;113.3d). Some common abilities are shortened to a single keyword such as <em>flying</em> or <em>trample</em>, often with reminder text in italics (CR&nbsp;702.1).</p>
+
+<h2>3. Card types</h2>
+<p>The rules list fifteen card types (CR&nbsp;300.1), but the eight below are the ones you will meet in ordinary games. Six of them are <strong>permanents</strong>: once they resolve, they stay on the battlefield until something removes them (CR&nbsp;110.1, CR&nbsp;110.4). Instants and sorceries are never permanents; they do their thing and go to the graveyard.</p>
+<table class="grid">
+  <tr><th>Type</th><th>What it means</th></tr>
+  <tr><td>Land</td><td>Your mana source. Playing one is not casting a spell and doesn't use the stack; you may normally play one land per turn, during your main phase when the stack is empty (CR&nbsp;305.1, CR&nbsp;305.2). Basic lands tap for one mana of their color (CR&nbsp;305.6).</td></tr>
+  <tr><td>Creature</td><td>A permanent that can attack and block. Power is the damage it deals in combat; toughness is the damage needed to destroy it (CR&nbsp;302.4a, CR&nbsp;302.4b). Cast in your main phase with an empty stack (CR&nbsp;302.1).</td></tr>
+  <tr><td>Artifact</td><td>A permanent object or device, often colorless; some are creatures too, and Equipment attaches to creatures (CR&nbsp;301.1).</td></tr>
+  <tr><td>Enchantment</td><td>A permanent with a lasting magical effect. An <em>Aura</em> is an enchantment that attaches to something, such as a creature (CR&nbsp;303.1, CR&nbsp;303.4).</td></tr>
+  <tr><td>Instant</td><td>A one-shot spell you can cast any time you have priority — even during your opponent's turn or in response to another spell (CR&nbsp;304.1, CR&nbsp;117.1a).</td></tr>
+  <tr><td>Sorcery</td><td>A one-shot spell you can cast only in your own main phase while the stack is empty (CR&nbsp;307.1).</td></tr>
+  <tr><td>Planeswalker</td><td>A permanent ally that enters with loyalty counters (CR&nbsp;306.5b). Once per turn, at sorcery speed, you may use one of its loyalty abilities (CR&nbsp;606.3). It can be attacked; damage to it removes loyalty counters (CR&nbsp;306.8), and at 0 loyalty it goes to the graveyard (CR&nbsp;704.5i).</td></tr>
+  <tr><td>Battle</td><td>A permanent you fight over. It enters with defense counters (CR&nbsp;310.4b) and has a <em>protector</em> (CR&nbsp;310.9). Most battles are <em>Sieges</em>: an opponent protects it, you attack it, and when its last defense counter is removed you exile it and may cast its back face for free (CR&nbsp;310.12a, CR&nbsp;310.12b). Damage to a battle removes defense counters (CR&nbsp;310.6).</td></tr>
+</table>
+<p><strong>Legendary</strong> is a supertype, not a card type. If you control two legendary permanents with the same name, you keep one and put the rest into the graveyard — the "legend rule" (CR&nbsp;704.5j). <strong>Tokens</strong> are permanents not represented by a card, such as a 1/1 Soldier made by a spell; use a coin, die or token card (CR&nbsp;111.1). A token that leaves the battlefield ceases to exist (CR&nbsp;704.5d).</p>
+
+<h2>4. Zones: where cards live</h2>
+<p>There are normally seven zones (CR&nbsp;400.1). Each player has their own library, hand and graveyard; the others are shared.</p>
+<table class="grid">
+  <tr><th>Zone</th><th>What it is</th></tr>
+  <tr><td>Library</td><td>Your deck, face down. Nobody may look at it or change its order unless a card says so (CR&nbsp;401.1, CR&nbsp;401.2).</td></tr>
+  <tr><td>Hand</td><td>Cards you've drawn. Hidden from opponents. Maximum hand size is normally seven, checked only in your cleanup step (CR&nbsp;402.1, CR&nbsp;402.2).</td></tr>
+  <tr><td>Battlefield</td><td>The table between you, where permanents live (CR&nbsp;403.1).</td></tr>
+  <tr><td>Graveyard</td><td>Your face-up discard pile. Anything destroyed, discarded, sacrificed, countered, or finished resolving goes here. Anyone may look through any graveyard (CR&nbsp;404.1, CR&nbsp;404.2).</td></tr>
+  <tr><td>Stack</td><td>Where spells and abilities wait to resolve. Last in, first out (CR&nbsp;405.1, CR&nbsp;405.2).</td></tr>
+  <tr><td>Exile</td><td>A holding area outside the game, sometimes permanent, sometimes temporary (CR&nbsp;406.1).</td></tr>
+  <tr><td>Command</td><td>A special area for things like your commander in Commander games (CR&nbsp;408.1, CR&nbsp;408.3).</td></tr>
+</table>
+<p>A card that moves from one zone to another becomes a new object with no memory of where it was — counters, damage and effects on it don't follow it, with a few exceptions (CR&nbsp;400.7). Cards always go to their <em>owner's</em> graveyard, hand or library, even if someone else controlled them (CR&nbsp;400.3).</p>
+
+<h2>5. Mana and paying costs</h2>
+<p>Mana is the game's main resource (CR&nbsp;106.1). There are five colors — white {W}, blue {U}, black {B}, red {R} and green {G} — and mana can also be colorless (CR&nbsp;106.1a, CR&nbsp;106.1b, CR&nbsp;107.4a). Most mana comes from tapping lands: a Forest taps for {G}, an Island for {U}, and so on (CR&nbsp;305.6).</p>
+<p>Read a mana cost like this: <strong>{2}{G}</strong> means "one green mana plus two more of any type." Colored symbols must be paid with that color; a number is <em>generic</em> mana, payable with any type (CR&nbsp;107.4a, CR&nbsp;107.4b, CR&nbsp;202.1a). The mana value of {2}{G} is 3 (CR&nbsp;202.3).</p>
+<p>When you pay, you first get your mana ready (usually by tapping lands), then pay the whole cost at once — partial payments aren't allowed (CR&nbsp;601.2g, CR&nbsp;601.2h). The {T} symbol in a cost means "tap this permanent", and a permanent that's already tapped can't be tapped again to pay (CR&nbsp;107.5). Tapping a land for mana is a <em>mana ability</em>, which doesn't use the stack and can't be responded to (CR&nbsp;605.3b).</p>
+<p>Mana doesn't keep: any unspent mana empties from your pool at the end of each step and phase (CR&nbsp;106.4, CR&nbsp;500.5). So tap lands when you're about to spend the mana, not before.</p>
+
+<h2>6. The turn, in brief</h2>
+<p>Every turn has five phases, always in this order, even when nothing happens in some of them (CR&nbsp;500.1):</p>
+<ol>
+  <li><strong>Beginning phase</strong> — <em>untap</em> (untap all your permanents), <em>upkeep</em> (some cards trigger here), <em>draw</em> (draw a card) (CR&nbsp;501.1, CR&nbsp;502.3, CR&nbsp;504.1). The player who goes first in a two-player game skips the draw on their very first turn (CR&nbsp;103.8a).</li>
+  <li><strong>First main phase</strong> — play a land, cast creatures, sorceries and other spells (CR&nbsp;505.6a, CR&nbsp;505.6b).</li>
+  <li><strong>Combat phase</strong> — beginning of combat, declare attackers, declare blockers, combat damage, end of combat (CR&nbsp;506.1). See section 8.</li>
+  <li><strong>Second main phase</strong> — same as the first; if you didn't play a land yet, you still can (CR&nbsp;505.1).</li>
+  <li><strong>Ending phase</strong> — <em>end step</em> ("at the beginning of the end step" triggers), then <em>cleanup</em>: discard down to seven cards, remove all damage from creatures, and end "until end of turn" effects (CR&nbsp;512.1, CR&nbsp;514.1, CR&nbsp;514.2).</li>
+</ol>
+<p>A phase or step with priority only ends when the stack is empty and all players pass in a row (CR&nbsp;500.2). The separate turn-structure card has the full detail.</p>
+
+<h2>7. Casting spells, the stack, and priority</h2>
+<h3>Priority: whose move it is</h3>
+<p>Magic uses <strong>priority</strong> to decide who may act. Only the player with priority can cast a spell or activate an ability (CR&nbsp;117.1). The active player (whose turn it is) gets priority first in most steps (CR&nbsp;117.3a). When you have priority you can do something, or <em>pass</em>; when you pass, the next player gets priority (CR&nbsp;117.3d). After you cast a spell or activate an ability, you get priority again (CR&nbsp;117.3c).</p>
+<h3>When you may cast what</h3>
+<ul>
+  <li>Instants and activated abilities: any time you have priority (CR&nbsp;117.1a, CR&nbsp;117.1b).</li>
+  <li>Everything else (creatures, sorceries, artifacts, enchantments, planeswalkers, battles): only in your own main phase, and only when the stack is empty (CR&nbsp;117.1a). Players call this "sorcery speed".</li>
+</ul>
+<h3>Casting a spell</h3>
+<p>To cast a spell you put the card on the stack, announce any choices such as modes and targets, work out the total cost, then pay it (CR&nbsp;601.2, CR&nbsp;601.2a, CR&nbsp;601.2c, CR&nbsp;601.2f, CR&nbsp;601.2h). The spell is now waiting on the stack; it hasn't done anything yet.</p>
+<h3>The stack</h3>
+<p>The stack is a pile. Each new spell or ability goes on top (CR&nbsp;405.2). When all players pass in a row, the <strong>top</strong> item resolves; if the stack is empty when everyone passes, the step or phase ends (CR&nbsp;117.4, CR&nbsp;405.5, CR&nbsp;608.1). After something resolves, the active player gets priority again and the cycle repeats (CR&nbsp;117.3b).</p>
+<p>Casting something while another spell is waiting is called <strong>responding</strong>. The newer spell resolves first (CR&nbsp;117.7).</p>
+<div class="box">
+  <h3>Example: a response</h3>
+  <p>You attack with a 2/2. Your opponent casts an instant: "deal 3 damage to target creature," targeting your 2/2. Before it resolves, you get priority and respond with your own instant: "target creature gets +2/+2 until end of turn." The stack now holds your pump spell on top of their damage spell. Both players pass: your pump resolves first, making the creature 4/4. Both pass again: their spell deals 3 damage to a 4/4, which survives.</p>
+</div>
+<h3>Resolving</h3>
+<ul>
+  <li>A spell with targets checks them as it resolves. If <em>all</em> its targets are now illegal (for instance, the creature already left the battlefield), it doesn't resolve and goes to the graveyard doing nothing (CR&nbsp;608.2b).</li>
+  <li>An instant or sorcery does what its text says, then goes to its owner's graveyard (CR&nbsp;608.2n).</li>
+  <li>A permanent spell (creature, artifact, etc.) enters the battlefield under your control (CR&nbsp;608.3a).</li>
+</ul>
+<p>Not everything uses the stack. Playing a land is a special action (CR&nbsp;116.2a), mana abilities resolve immediately (CR&nbsp;605.3b), and state-based actions happen on their own (CR&nbsp;704.1). Triggered abilities <em>do</em> use the stack: they go on it the next time a player would receive priority (CR&nbsp;113.3c, CR&nbsp;117.5).</p>
+
+<h2>8. Combat, step by step</h2>
+<p>The combat phase has five steps (CR&nbsp;506.1). The active player is the attacking player; in a two-player game the other player is the defending player. Only creatures can attack or block, and they can attack a player, a planeswalker, or a battle (CR&nbsp;506.2, CR&nbsp;506.3).</p>
+<ol>
+  <li><strong>Beginning of combat.</strong> Players get priority (CR&nbsp;507.2). This is the last chance to deal with a creature before it can attack.</li>
+  <li><strong>Declare attackers.</strong> You choose which of your untapped creatures attack. Each must have been under your control since the start of your turn, or have haste (CR&nbsp;508.1a, CR&nbsp;702.10b). If your opponent has planeswalkers or protects battles, say what each creature is attacking (CR&nbsp;508.1b). Attacking creatures become tapped — unless they have <em>vigilance</em> (CR&nbsp;508.1f, CR&nbsp;702.20b). Then players get priority (CR&nbsp;508.2). If no creatures attack, skip straight to end of combat (CR&nbsp;508.8).</li>
+  <li><strong>Declare blockers.</strong> The defending player chooses which of their untapped creatures block, and each blocker blocks one attacker (CR&nbsp;509.1a). Several creatures may block the same attacker. An attacker with at least one blocker is <em>blocked</em>; one without any is <em>unblocked</em>. A blocked creature stays blocked even if all its blockers later leave combat (CR&nbsp;509.1h). A creature with flying can be blocked only by creatures with flying or reach (CR&nbsp;702.9b). Then players get priority (CR&nbsp;509.2).</li>
+  <li><strong>Combat damage.</strong> Each attacking and blocking creature deals damage equal to its power (CR&nbsp;510.1a). An unblocked attacker deals its damage to the player, planeswalker or battle it's attacking (CR&nbsp;510.1b). A blocked attacker deals its damage to its blocker; if several creatures block it, its controller divides the damage among them however they like (CR&nbsp;510.1c). Each blocker deals its damage to the attacker it blocks (CR&nbsp;510.1d). All combat damage is dealt at the same moment (CR&nbsp;510.2). Then players get priority (CR&nbsp;510.3).</li>
+  <li><strong>End of combat.</strong> Players get priority; "at end of combat" abilities trigger (CR&nbsp;511.1, CR&nbsp;511.2). Then creatures stop attacking and blocking (CR&nbsp;511.3).</li>
+</ol>
+<p>Damage on a creature stays until the cleanup step, and a creature with damage equal to or greater than its toughness is destroyed (CR&nbsp;120.6, CR&nbsp;704.5g). Tapping an attacker or blocker after it's declared doesn't remove it from combat or stop its damage (CR&nbsp;506.4b).</p>
+
+<h3>First strike and double strike</h3>
+<p>If any attacking or blocking creature has first strike or double strike, combat damage happens in two steps. In the first, only creatures with first strike or double strike deal damage. In the second, everyone else deals damage, plus double-strikers again (CR&nbsp;510.4, CR&nbsp;702.7b, CR&nbsp;702.4b). A creature killed in the first step never gets to deal its damage.</p>
+
+<h3>Trample</h3>
+<p>A blocked attacker with trample must assign lethal damage to its blockers first; anything beyond that can go to the player, planeswalker or battle it's attacking (CR&nbsp;702.19b). "Lethal" counts damage already on the blocker. Trample does nothing on a blocking creature (CR&nbsp;702.19a).</p>
+
+<h3>Deathtouch</h3>
+<p>Any amount of damage from a deathtouch source destroys a creature (CR&nbsp;702.2b, CR&nbsp;704.5h). For trample, 1 damage from a deathtouch creature counts as lethal (CR&nbsp;702.2c).</p>
+
+<div class="box">
+  <h3>Worked examples</h3>
+  <ul>
+    <li>A 4/4 with trample is blocked by a 2/2. It assigns 2 to the blocker (lethal) and 2 to the defending player. The 2/2 deals 2 to the 4/4, which survives.</li>
+    <li>A 3/3 with trample and deathtouch is blocked by a 5/5. It can assign 1 to the 5/5 (lethal, thanks to deathtouch) and 2 to the player. The 5/5 is destroyed; the 3/3 takes 5 and is destroyed too.</li>
+    <li>A 2/2 with first strike is blocked by a 2/2 without it. The first-striker deals its 2 damage first; the other creature is destroyed before it can strike back.</li>
+    <li>A 5/5 is blocked by two 3/3s. Its controller splits the 5 damage, for example 3 and 2, killing one blocker. The two blockers deal 6 total and destroy the 5/5.</li>
+  </ul>
+</div>
+
+<h2>9. State-based actions, in plain words</h2>
+<p>State-based actions are automatic clean-up rules. They don't use the stack and nobody can respond to them (CR&nbsp;704.1). The game checks them every time a player would receive priority, does them all at once, and repeats until there's nothing left to do (CR&nbsp;704.3, CR&nbsp;117.5). The ones you'll see most:</p>
+<ul>
+  <li>A player at 0 or less life loses (CR&nbsp;704.5a).</li>
+  <li>A player who tried to draw from an empty library since the last check loses (CR&nbsp;704.5b).</li>
+  <li>A player with ten or more poison counters loses (CR&nbsp;704.5c).</li>
+  <li>A creature with toughness 0 or less goes to its owner's graveyard (CR&nbsp;704.5f). (A −1/−1 effect on a 1/1 does this.)</li>
+  <li>A creature with damage at least equal to its toughness is destroyed (CR&nbsp;704.5g).</li>
+  <li>A creature dealt damage by a deathtouch source is destroyed (CR&nbsp;704.5h).</li>
+  <li>A planeswalker with 0 loyalty goes to the graveyard (CR&nbsp;704.5i).</li>
+  <li>Legend rule: two legendary permanents with the same name under your control — keep one (CR&nbsp;704.5j).</li>
+  <li>An Aura attached to nothing, or to something it can't enchant, goes to the graveyard (CR&nbsp;704.5m).</li>
+  <li>A token outside the battlefield ceases to exist (CR&nbsp;704.5d).</li>
+  <li>A permanent with both +1/+1 and −1/−1 counters removes them in pairs (CR&nbsp;704.5q).</li>
+</ul>
+<p>Because of this timing, you don't lose the instant your life hits 0 in the middle of a spell; you lose when the spell has finished and the game next checks (CR&nbsp;104.3b).</p>
+
+<h2>10. Tapping, untapping, and summoning sickness</h2>
+<p>Tapping means turning a permanent sideways; untapping turns it upright again (CR&nbsp;701.26a, CR&nbsp;701.26b). Tapped or untapped is part of a permanent's status (CR&nbsp;110.5). Permanents enter untapped unless something says otherwise (CR&nbsp;110.5b). You tap lands for mana, tap creatures to attack, and tap permanents to pay {T} costs (CR&nbsp;107.5, CR&nbsp;508.1f). A tapped creature can't attack or block (CR&nbsp;508.1a, CR&nbsp;509.1a). In your untap step, all your permanents untap (CR&nbsp;502.3).</p>
+<div class="box">
+  <h3>Summoning sickness (CR&nbsp;302.6)</h3>
+  <p>A creature can't attack, and can't use abilities with {T} or {Q} in the cost, unless you've controlled it continuously since the start of your most recent turn. In practice: a creature you cast this turn has to wait until your next turn. It can still <strong>block</strong> on your opponent's turn right away. <em>Haste</em> removes this restriction (CR&nbsp;702.10b). Lands and other noncreature permanents aren't affected — a land you just played can tap for mana immediately.</p>
+</div>
+
+<h2>11. Starting the game and the mulligan</h2>
+<ol>
+  <li>Decide who chooses the starting player — a coin flip or dice roll is fine; in later games of a match, the loser of the previous game chooses (CR&nbsp;103.1).</li>
+  <li>Shuffle. Your opponent may shuffle or cut your deck (CR&nbsp;103.3).</li>
+  <li>Each player starts at 20 life (CR&nbsp;103.4) and draws seven cards (CR&nbsp;103.5).</li>
+  <li>Mulligans, if anyone wants them (below).</li>
+  <li>The starting player takes their first turn, skipping the draw in a two-player game (CR&nbsp;103.8, CR&nbsp;103.8a).</li>
+</ol>
+<div class="box">
+  <h3>The mulligan (CR&nbsp;103.5)</h3>
+  <p>If you don't like your opening seven — say it has no lands or nothing but lands — you may take a mulligan. The starting player decides first, then each other player in turn order. To mulligan, shuffle your hand into your library and draw a fresh seven. Then put cards from that new hand on the bottom of your library, in any order: one card for each mulligan you've taken so far. First mulligan: keep 6 of the 7. Second: keep 5. You can repeat until you'd be keeping zero cards. Once you keep, you're done.</p>
+  <p>In multiplayer games (including Commander with three or more players), your first mulligan is free: you draw seven and put none on the bottom (CR&nbsp;103.5c).</p>
+</div>
+
+<h2>Appendix: Commander basics</h2>
+<p>Commander is a popular casual format, usually played by four players, each against all the others (CR&nbsp;903.1, CR&nbsp;903.2). It uses all the normal rules plus these additions.</p>
+<ul>
+  <li><strong>Your commander.</strong> Each deck is led by a legendary card designated as its commander — usually a legendary creature, though some legendary Vehicles and Spacecraft also qualify, and some cards say they can be your commander (CR&nbsp;903.3, CR&nbsp;903.3a).</li>
+  <li><strong>100 cards, singleton.</strong> Exactly 100 cards including the commander (CR&nbsp;903.5a). Apart from basic lands, no two cards may share an English name (CR&nbsp;903.5b).</li>
+  <li><strong>Color identity.</strong> A card's color identity is every color among the mana symbols in its mana cost <em>and</em> its rules text, plus any color indicator (CR&nbsp;903.4). Every card in your deck must fit inside your commander's color identity (CR&nbsp;903.5c), and a land with a basic land type may be included only if every color of mana it could produce fits too (CR&nbsp;903.5d). A mono-red commander allows red and colorless cards only.</li>
+  <li><strong>Command zone.</strong> Your commander starts the game face up in the command zone, not in your library (CR&nbsp;903.6). You may cast it from there (CR&nbsp;903.8).</li>
+  <li><strong>Commander tax.</strong> Each time you cast your commander from the command zone, it costs {2} more for every previous time you've cast it from there this game (CR&nbsp;903.8). First cast: normal cost. Second: +{2}. Third: +{4}.</li>
+  <li><strong>Returning home.</strong> If your commander goes to the graveyard or exile, you may move it to the command zone (CR&nbsp;903.9a, CR&nbsp;704.6d). If it would go to your hand or library, you may put it in the command zone instead (CR&nbsp;903.9b).</li>
+  <li><strong>40 life.</strong> Each player starts at 40 life and draws seven cards (CR&nbsp;903.7).</li>
+  <li><strong>Commander damage.</strong> A player who has been dealt 21 or more <em>combat</em> damage by the same commander over the course of the game loses (CR&nbsp;903.10a, CR&nbsp;704.6c). Keep a separate tally for each opposing commander.</li>
+</ul>
+
+</td></tr></tbody>
+</table>
+</body>
+</html>

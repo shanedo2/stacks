@@ -1,0 +1,6 @@
+.venv
+.git
+data
+deploy/ts-state
+deploy/tailscale.env
+__pycache__

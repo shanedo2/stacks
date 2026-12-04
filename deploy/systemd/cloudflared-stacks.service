@@ -1,0 +1,42 @@
+# cloudflared-stacks: outbound-only connector for the Cloudflare tunnel "korok-stacks" (Stacks for friends only).
+# DEV draft r5 2026-11-13; install only on Shane's card Approve. A SYSTEM unit, run as shane, separate from the
+# Reader beta connector: its own token, its own off switch.
+# The point of the sandbox: even if the tunnel were re-pointed in the Cloudflare dashboard, this connector cannot open
+#   ANY address on this machine, the LAN or the tailnet (IPAddressDeny), and sees no home folder. The only thing it can
+#   reach locally is meant to be the Stacks socket in /run/stacks (address ranges denied; /run emptied except that socket and the DNS resolver). In the dashboard the service is: unix:/run/stacks/stacks.sock
+# The token is a secret: root-owned in /etc/cloudflared-stacks/token (mode 600), handed over by LoadCredential, never in argv or env.
+# UNDO: sudo systemctl disable --now cloudflared-stacks.service && sudo rm -r /etc/systemd/system/cloudflared-stacks.service /etc/cloudflared-stacks && sudo systemctl daemon-reload
+[Unit]
+Description=cloudflared connector for tunnel korok-stacks (Stacks for friends only)
+After=network-online.target stacks-public.service
+Wants=network-online.target stacks-public.service
+
+[Service]
+User=shane
+Group=shane
+LoadCredential=token:/etc/cloudflared-stacks/token
+ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:0 run --token-file %d/token
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+# /run is replaced by an empty one holding only what is needed: an allowlist, because the address filter does not cover unix sockets.
+# (Abstract-namespace sockets cannot be hidden this way; the probe lists any that answer.)
+TemporaryFileSystem=/run:ro
+BindPaths=/run/stacks
+BindReadOnlyPaths=/run/systemd/resolve
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+IPAddressDeny=127.0.0.0/8 ::1/128 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16 fc00::/7 fe80::/10
+IPAddressAllow=127.0.0.53/32 127.0.0.54/32
+
+[Install]
+WantedBy=multi-user.target

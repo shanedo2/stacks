@@ -1,0 +1,62 @@
+# mtg-overlord stack. Run from repo root: docker compose -f deploy/docker-compose.yml up -d --build
+# Design notes: DECISIONS.md 2026-09-21. Never `tailscale funnel`.
+name: mtg-overlord
+services:
+  tailscale:
+    image: tailscale/tailscale:latest
+    hostname: mtg-overlord            # becomes the tailnet node name
+    env_file:
+      - path: tailscale.env   # TS_AUTHKEY=tskey-auth-… (tagged, reusable, non-ephemeral); mode 600; gitignored
+        required: false
+    environment:
+      TS_STATE_DIR: /var/lib/tailscale   # mandatory: without it every restart mints a new node and breaks every share
+      TS_USERSPACE: "true"               # no NET_ADMIN, no /dev/net/tun
+      TS_ACCEPT_DNS: "false"
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_ENABLE_HEALTH_CHECK: "true"
+      TS_LOCAL_ADDR_PORT: 127.0.0.1:9002
+    volumes:
+      - ./ts-state:/var/lib/tailscale
+      - ./serve:/config:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9002/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    network_mode: service:tailscale   # shares the sidecar's netns; only reachable via the tailnet node
+    depends_on:
+      tailscale:
+        condition: service_healthy
+    environment:
+      OVERLORD_OWNER: ${OVERLORD_OWNER:-}   # Tailscale login allowed to delete games
+      LLAMA_SOCK: /sock/llama.sock
+    volumes:
+      - ../data:/srv/data
+      - llama-sock:/sock:ro
+    user: "1000"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+  llama-bridge:
+    # Docker host-gateway resolves to the bridge IP; llama-server binds 127.0.0.1 only and route_localnet=0,
+    # so the only clean path is a unix socket exposed by a host-network forwarder. No new TCP listener.
+    image: alpine/socat:latest
+    network_mode: host
+    command: ["UNIX-LISTEN:/sock/llama.sock,fork,unlink-early,mode=666", "TCP:127.0.0.1:8080"]
+    volumes:
+      - llama-sock:/sock
+    read_only: true
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+volumes:
+  llama-sock:

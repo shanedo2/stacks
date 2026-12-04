@@ -1,0 +1,67 @@
+# stacks-public: a SECOND copy of the MTG Overlord app that serves only Stacks, for friends coming in through
+# Cloudflare (Tunnel + Access). DEV draft r5 2026-11-13; install only on Shane's card Approve.
+# A SYSTEM unit (/etc/systemd/system), run as shane. Why not a user unit: on korok the sandbox lines of user units are
+#   silently not enforced [checked 2026-11-13: a user-unit probe with ProtectSystem=strict + PrivateTmp wrote to the real disk].
+# Listens on a unix socket only (/run/stacks/stacks.sock): no TCP port at all. cloudflared-stacks is the only thing meant to open it.
+# Who gets in: only a request carrying a token signed by Cloudflare Access for this app (OVERLORD_CF_TEAM / OVERLORD_CF_AUD),
+#   and then only if that email has a Stacks account. OVERLORD_PUBLIC=1: missing or mistyped settings leave it shut (403).
+# Sees of the home folder ONLY this app's code folders (app, static, .venv, sifter-exporter: read-only), its data/sifter (read-write; the game database beside it is not visible)
+#   and ~/offline-kb/mtg (Scryfall files, read-only). Nothing else under /home exists for it: not the repo's chats/ or .git, not the rest of offline-kb.
+# Network: may reach the internet (to fetch Cloudflare's public signing keys) but no address on this machine, the LAN or the tailnet.
+# UNDO: sudo systemctl disable --now stacks-public.service && sudo rm /etc/systemd/system/stacks-public.service /etc/stacks-public.env && sudo systemctl daemon-reload
+[Unit]
+Description=Stacks for friends, behind Cloudflare Access (unix socket /run/stacks/stacks.sock)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=shane
+Group=shane
+WorkingDirectory=/home/shane/Claude/mtg-overlord
+# /etc/stacks-public.env: root:root 0644, exactly two bare lines, no quotes: OVERLORD_CF_TEAM=... and OVERLORD_CF_AUD=...
+# (an EnvironmentFile overrides Environment=, so it must never contain OVERLORD_PUBLIC)
+EnvironmentFile=/etc/stacks-public.env
+Environment=OVERLORD_PUBLIC=1
+Environment=OVERLORD_PRICES_LIVE=0
+Environment=OVERLORD_SIFTER_DIR=/home/shane/Claude/mtg-overlord/data/sifter
+# an empty throwaway in this unit's private /tmp: the real game database is not visible to this copy
+Environment=OVERLORD_DB=/tmp/stacks-public-unused.db
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+RuntimeDirectory=stacks
+RuntimeDirectoryMode=0750
+# kept across restarts, so the connector's view of this folder stays valid when the app restarts
+RuntimeDirectoryPreserve=yes
+# uvicorn makes the socket itself world-writable; the 0750 directory above is what keeps others out.
+UMask=0007
+ExecStartPre=/bin/sh -c 'test -n "$OVERLORD_CF_TEAM" && test -n "$OVERLORD_CF_AUD" && test "$OVERLORD_PUBLIC" = 1'
+ExecStart=/home/shane/Claude/mtg-overlord/.venv/bin/uvicorn app.main:app --uds /run/stacks/stacks.sock --no-proxy-headers --no-access-log
+Restart=on-failure
+RestartSec=10
+Nice=10
+IOSchedulingClass=idle
+MemoryHigh=1G
+MemoryMax=2G
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=/home/shane/Claude/mtg-overlord/app /home/shane/Claude/mtg-overlord/static /home/shane/Claude/mtg-overlord/.venv /home/shane/Claude/mtg-overlord/sifter-exporter /home/shane/offline-kb/mtg /run/systemd/resolve
+BindPaths=/home/shane/Claude/mtg-overlord/data/sifter /run/stacks
+# /run is replaced by an empty one holding only what is needed: an allowlist, because the address filter does not cover unix sockets.
+# (Abstract-namespace sockets cannot be hidden this way; the probe lists any that answer.)
+TemporaryFileSystem=/run:ro
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+IPAddressDeny=127.0.0.0/8 ::1/128 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16 fc00::/7 fe80::/10
+IPAddressAllow=127.0.0.53/32 127.0.0.54/32
+
+[Install]
+WantedBy=multi-user.target

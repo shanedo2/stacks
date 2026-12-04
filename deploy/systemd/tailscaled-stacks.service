@@ -1,0 +1,51 @@
+# tailscaled-stacks: a SECOND Tailscale daemon on korok that is its own machine on the tailnet, named "stacks".
+# It exists so that ONE thing can be shared with a friend: the Stacks page. korok itself is never shared.
+# DEV draft r1 2026-11-17; install only on Shane's card Approve. A SYSTEM unit, run as shane, no root, no tun device
+#   (userspace networking), its own state folder, its own control socket, its own port (41642; korok's own daemon keeps 41641).
+# Why the sandbox matters here: a userspace Tailscale machine hands EVERY incoming connection, on any port, to
+#   127.0.0.1:<that port> on the host. Without the address filter below, a guest asking this machine for port 22 or 8080
+#   would be talking to korok's sshd or the model server. With it, this daemon cannot open ANY address on this machine, the LAN
+#   or the tailnet, and /run holds nothing but the Stacks socket folder and the DNS resolver. The access rule in the Tailscale
+#   admin console (shared guests -> this machine, port 443 only) is a second layer, not the guard.
+# Every command for this machine goes through scripts/stacks_ts.sh, which names this daemon's socket: a bare `tailscale ...`
+#   would act on korok's own machine and its live routes. Never funnel.
+# Pointing serve at a unix socket is root-only in Tailscale: that one command is `sudo scripts/stacks_ts.sh serve --bg unix:/run/stacks-ts/stacks.sock`.
+# Its control socket lives in the state folder (0700 shane), not in /run.
+# UNDO: sudo systemctl disable --now tailscaled-stacks.service && sudo rm /etc/systemd/system/tailscaled-stacks.service && sudo systemctl daemon-reload
+#   then remove the machine "stacks" in the Tailscale admin console; sudo rm -r /var/lib/tailscaled-stacks forgets its identity (any share dies with it).
+[Unit]
+Description=Tailscale machine "stacks" (userspace; Stacks for friends only)
+After=network-online.target stacks-tailnet.service
+Wants=network-online.target stacks-tailnet.service
+
+[Service]
+User=shane
+Group=shane
+StateDirectory=tailscaled-stacks
+StateDirectoryMode=0700
+ExecStart=/usr/sbin/tailscaled --tun=userspace-networking --statedir=/var/lib/tailscaled-stacks --socket=/var/lib/tailscaled-stacks/tailscaled.sock --port=41642
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+# /run is replaced by an empty one holding only what is needed: an allowlist, because the address filter does not cover unix sockets.
+# (Abstract-namespace sockets cannot be hidden this way; the probe lists any that answer.)
+TemporaryFileSystem=/run:ro
+BindPaths=/run/stacks-ts
+BindReadOnlyPaths=/run/systemd/resolve
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+# AF_NETLINK: tailscaled reads the interface and route tables to find its own addresses (read-only; needs no capability).
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=yes
+LockPersonality=yes
+IPAddressDeny=127.0.0.0/8 ::1/128 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16 fc00::/7 fe80::/10
+IPAddressAllow=127.0.0.53/32 127.0.0.54/32
+
+[Install]
+WantedBy=multi-user.target

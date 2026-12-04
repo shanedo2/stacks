@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101814">
+<meta name="referrer" content="same-origin">
+<title>Stacks: our cards</title>
+<link rel="icon" href="/static/icon-192.png">
+<link rel="stylesheet" href="/static/sifter.css">
+</head>
+<body>
+<aside id="rail">
+  <div class="brand"><h1>Stacks</h1><span id="me" class="muted"></span></div>
+  <span class="seg" data-k="view" role="group" aria-label="Show"><button data-v="cards">Cards</button><button data-v="value">Value</button></span>
+  <nav id="people" aria-label="Whose cards"></nav>
+  <div id="compare" hidden>
+    <label><input type="checkbox" id="shared"> Only cards two or more of us have</label>
+    <label id="lackrow" hidden>Hide what <select id="lack"></select> already has</label>
+  </div>
+  <div class="actions">
+    <label class="btn primary" id="addbtn">Add cards<input id="file" type="file" accept=".zip,application/zip" multiple hidden></label>
+    <button class="btn" id="reqbtn" type="button" hidden>Requests<span id="reqn" class="badge" hidden></span></button>
+    <a class="btn" id="feedback" href="https://github.com/shanedo2/stacks/issues" target="_blank" rel="noopener noreferrer" title="Problems or ideas? Open an issue on GitHub">Feedback</a>
+    <a class="btn" id="csv" href="/api/sifter/export.csv" title="One line per card, finish and person, with quantities">Download list</a>
+    <a class="btn admin" id="exporter" href="/api/sifter/exporter.zip" title="Chrome extension that exports a batch from the seller portal" hidden>Get the exporter</a>
+    <button class="btn admin" id="pplbtn" type="button" hidden>People</button>
+  </div>
+  <p id="status" class="muted"></p>
+</aside>
+<div id="page">
+  <header id="bar">
+    <input id="q" type="search" placeholder="Search cards, sets, numbers" autocomplete="off" enterkeyhint="search">
+    <span class="seg" data-k="group" role="group" aria-label="Group by"><button data-v="card">Cards</button><button data-v="stack">Printings</button><button data-v="scan">Every scan</button></span>
+    <select id="sort" aria-label="Sort"></select>
+    <button id="filterbtn">Filters</button>
+    <span class="seg wideonly" data-k="layout" role="group" aria-label="Layout"><button data-v="grid" title="Pictures">Grid</button><button data-v="list" title="Rows">List</button></span>
+    <span class="seg wideonly" data-k="art" role="group" aria-label="Pictures"><button data-v="scan" title="Our own scans">Scans</button><button data-v="clean" title="Clean pictures from Scryfall">Clean</button></span>
+  </header>
+  <div id="summary"></div>
+  <div id="active"></div>
+  <main id="grid"></main>
+  <div id="tablewrap" hidden></div>
+  <div class="more"><button id="more" hidden>Show more</button></div>
+</div>
+<section id="value" hidden>
+  <div class="vhero">
+    <div class="vmain"><div id="vlabel" class="vlabel"></div><div id="vbig" class="vbig"></div><div id="vdelta"></div>
+      <span class="seg" data-k="range" role="group" aria-label="Compare with"><button data-v="7">7 days</button><button data-v="30">30 days</button><button data-v="90">90 days</button><button data-v="365">A year</button><button data-v="all">All</button><button data-v="scan" title="Against the price the sorter recorded on scan day">Since scanned</button></span>
+      <div class="muted"><span id="vstatus"></span> <button id="refresh" class="link" hidden>Check now</button></div></div>
+    <div id="vtop" class="vtop" aria-label="The five dearest cards"></div>
+  </div>
+  <div class="vbar"><h3>Value over time</h3><span class="seg" data-k="lines" role="group" aria-label="Lines"><button data-v="total">Total</button><button data-v="each">Each person</button></span></div>
+  <figure id="vchart" class="chart" aria-label="Value over time"></figure>
+  <div id="vlegend" class="legend"></div>
+  <p id="vnote" class="muted"></p>
+  <div id="vpeople"></div>
+  <section><h3>Gone up</h3><div id="vup" class="mstrip"></div></section>
+  <section><h3>Gone down</h3><div id="vdown" class="mstrip"></div></section>
+  <section><div class="vbar"><h3>Every card <span id="vcount" class="muted"></span></h3><input id="vq" type="search" placeholder="Find a card" autocomplete="off" enterkeyhint="search"></div>
+    <div id="vtable"></div><div class="vmore"><button id="vmore" hidden>Show more</button></div></section>
+  <section class="check"><h3>Price check</h3><p class="muted">Today's price for any card, whether we have it or not.</p>
+    <form id="lform"><input id="lq" type="search" placeholder="Card name" autocomplete="off" enterkeyhint="search"><button class="primary">Check price</button></form><div id="lres"></div></section>
+</section>
+<aside id="detail" hidden aria-label="Card detail"></aside>
+<dialog id="filters"><form method="dialog">
+  <h2>Filters</h2>
+  <div class="fgrid">
+    <label>Set<select id="setName"></select></label>
+    <label>Rarity<select id="rarity"></select></label>
+    <label>Finish<select id="printing"></select></label>
+    <label>Price from<input id="min_price" type="number" inputmode="decimal" step="0.01" min="0" placeholder="$"></label>
+    <label>Price to<input id="max_price" type="number" inputmode="decimal" step="0.01" min="0" placeholder="$"></label>
+    <label>Batch<select id="batch"></select></label>
+    <label>Sorter bin<select id="bin"></select></label>
+    <label>Read confidence<select id="confidence"></select></label>
+    <label>Identified<select id="kind"><option value="all">Everything</option><option value="matched">Identified only</option><option value="unidentified">Unidentified only</option></select></label>
+    <label>Check against Scryfall<select id="flag"><option value="">Any</option><option value="any">Disagrees (any)</option><option value="number">Collector number differs</option><option value="set">Set differs</option><option value="name">Name differs</option><option value="no_scryfall">Not in Scryfall</option></select></label>
+  </div>
+  <div class="viewrow"><span class="seg" data-k="layout" role="group" aria-label="Layout"><button type="button" data-v="grid">Grid</button><button type="button" data-v="list">List</button></span>
+    <span class="seg" data-k="art" role="group" aria-label="Pictures"><button type="button" data-v="scan">Our scans</button><button type="button" data-v="clean">Clean pictures</button></span></div>
+  <div class="row"><button type="button" id="reset">Clear all</button><button value="ok" class="primary">Show cards</button></div>
+</form></dialog>
+<dialog id="who"><form method="dialog"><h2>Whose cards are these?</h2><p class="muted" id="whofiles"></p>
+  <div id="wholist"></div><input id="whonew" type="text" maxlength="32" placeholder="Someone new: type a name" autocomplete="off">
+  <div class="row"><button value="cancel">Cancel</button><button value="ok" class="primary" id="whook">Add cards</button></div></form></dialog>
+<dialog id="ppl" aria-label="People"><div id="pplbody"></div><div class="row"><span></span><button type="button" id="pplclose">Done</button></div></dialog>
+<dialog id="req" aria-label="Requests"><div id="reqbody"></div><div class="row"><span></span><button type="button" id="reqclose">Done</button></div></dialog>
+<div id="zoom" hidden aria-hidden="true"></div>
+<dialog id="lb" aria-label="A closer look"><div id="lbbody"></div><p class="muted">Tap anywhere to close</p></dialog>
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="/static/sifter.js"></script>
+</body>
+</html>
